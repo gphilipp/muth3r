@@ -158,7 +158,7 @@ async function ask(rawQuery) {
   const working = appendLine("WORKING...", "system");
 
   try {
-    const res = await fetch("/api/muthur", {
+    const res = await fetch("api/muthur", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ messages: history }),
@@ -268,7 +268,7 @@ async function boot() {
 
   // Check whether the LLM core is reachable.
   try {
-    const res = await fetch("/api/status");
+    const res = await fetch("api/status");
     const data = await res.json();
     llmOnline = Boolean(data.online);
   } catch {

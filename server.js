@@ -1,4 +1,5 @@
 import express from "express";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import "dotenv/config";
@@ -8,6 +9,21 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const PORT = process.env.PORT || 3000;
 const MODEL = process.env.MUTHUR_MODEL || "claude-opus-4-8";
+
+// Sub-path the app is served under, e.g. "/muthur". Leave empty when the app
+// is at the domain root, or when a reverse proxy strips the prefix before
+// forwarding. Normalized to a leading slash, no trailing slash.
+const BASE_PATH = ("/" + (process.env.BASE_PATH || "").trim().replace(/^\/+|\/+$/g, ""))
+  .replace(/\/$/, "");
+const BASE_HREF = (BASE_PATH || "") + "/"; // "/muthur/" or "/"
+
+const PUBLIC_DIR = path.join(__dirname, "public");
+
+// Render index.html once with the correct <base href> baked in so every
+// relative URL (assets + fetch) resolves under BASE_PATH.
+const INDEX_HTML = fs
+  .readFileSync(path.join(PUBLIC_DIR, "index.html"), "utf8")
+  .replaceAll("__BASE_HREF__", BASE_HREF);
 
 // MU/TH/UR 6000 persona. The model only sees free-form queries that the
 // client-side scripted layer could not answer, so keep it firmly in character.
@@ -31,18 +47,27 @@ Never break character. Never mention that you are an AI language model or refere
 
 const app = express();
 app.use(express.json({ limit: "1mb" }));
-app.use(express.static(path.join(__dirname, "public")));
 
 const apiKey = process.env.ANTHROPIC_API_KEY;
 const client = apiKey ? new Anthropic({ apiKey }) : null;
 
+// All routes live on a router mounted at BASE_PATH so the app works at "/"
+// or under a sub-path like "/muthur" without code changes.
+const router = express.Router();
+
+// Serve the templated index for the app root (with and without trailing slash).
+router.get("/", (_req, res) => res.type("html").send(INDEX_HTML));
+
+// Static assets (CSS/JS/fonts). index:false so "/" uses the templated version.
+router.use(express.static(PUBLIC_DIR, { index: false }));
+
 // Report whether the LLM "brain" is wired up, so the client can degrade
 // gracefully (scripted-only) when no API key is configured.
-app.get("/api/status", (_req, res) => {
+router.get("/api/status", (_req, res) => {
   res.json({ online: Boolean(client), model: MODEL });
 });
 
-app.post("/api/muthur", async (req, res) => {
+router.post("/api/muthur", async (req, res) => {
   if (!client) {
     return res.status(503).json({
       error: "no_api_key",
@@ -94,8 +119,18 @@ app.post("/api/muthur", async (req, res) => {
   }
 });
 
+// Mount at BASE_PATH (or "/" when unset). Also expose at the bare prefix
+// without a trailing slash (e.g. GET /muthur) so it doesn't 404.
+app.use(BASE_PATH || "/", router);
+if (BASE_PATH) {
+  app.get(BASE_PATH, (_req, res) => res.type("html").send(INDEX_HTML));
+}
+
 app.listen(PORT, () => {
-  console.log(`MU/TH/UR 6000 interface online at http://localhost:${PORT}`);
+  console.log(
+    `MU/TH/UR 6000 interface online at http://localhost:${PORT}${BASE_PATH || ""}`,
+  );
+  if (BASE_PATH) console.log(`Serving under base path: ${BASE_PATH}`);
   if (!client) {
     console.log(
       "WARNING: ANTHROPIC_API_KEY not set — running in scripted-only mode (no LLM fallback).",
