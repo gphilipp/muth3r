@@ -1,0 +1,19 @@
+{
+  "name": "muth3r",
+  "version": "1.0.0",
+  "description": "A terminal-style app that talks back like MU/TH/UR 6000 from Alien.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.70.0",
+    "dotenv": "^17.0.0",
+    "express": "^5.0.0"
+  }
+}

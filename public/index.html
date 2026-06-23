@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MU/TH/UR 6000</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="crt">
+      <div class="scanlines" aria-hidden="true"></div>
+      <div class="screen">
+        <header class="masthead">
+          <div class="masthead-line">WEYLAND-YUTANI CORP</div>
+          <div class="masthead-line">MU/TH/UR 6000</div>
+          <div class="masthead-line dim">INTERFACE 2037</div>
+        </header>
+
+        <main id="log" class="log" aria-live="polite"></main>
+
+        <form id="prompt-form" class="prompt" autocomplete="off">
+          <span class="cue">&gt;</span>
+          <input
+            id="input"
+            class="input"
+            type="text"
+            spellcheck="false"
+            autocapitalize="characters"
+            placeholder="ENTER INQUIRY"
+            aria-label="Enter inquiry"
+          />
+          <button
+            id="mic"
+            class="mic"
+            type="button"
+            title="Speak (voice input)"
+            aria-label="Voice input"
+          >
+            ◉ MIC
+          </button>
+        </form>
+      </div>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
